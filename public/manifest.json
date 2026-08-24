@@ -1,0 +1,10 @@
+{
+  "name": "TaskFlow",
+  "short_name": "TaskFlow",
+  "description": "Academic and non-academic task manager",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f6fa",
+  "theme_color": "#6254e7",
+  "icons": []
+}

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6254e7">
+<link rel="manifest" href="/manifest.json">
+<title>TaskFlow</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--text:#202124;--muted:#777;--border:#e2e2e2;--hover:#f7f7fb;--primary:#6254e7;--primary-light:#eeeaff;--input:#fff}
+body.dark{--bg:#15161a;--card:#202127;--text:#f2f2f2;--muted:#a5a5a5;--border:#36373f;--hover:#292a31;--primary:#8174f2;--primary-light:#302c52;--input:#292a31}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);transition:.25s}
+.sidebar{width:250px;height:100vh;position:fixed;left:0;top:0;background:var(--card);border-right:1px solid var(--border);padding:25px 15px;z-index:1000;transition:.3s}.sidebar.closed{transform:translateX(-100%)}.logo{font-size:24px;font-weight:bold;color:var(--primary);margin-bottom:35px;padding-left:10px}
+.nav-btn,.theme-btn{width:100%;padding:13px;border:none;background:transparent;color:var(--text);text-align:left;border-radius:8px;cursor:pointer;margin-bottom:5px;font-size:15px}.nav-btn:hover,.nav-btn.active{background:var(--primary-light);color:var(--primary)}
+.theme-btn{margin-top:25px;border:1px solid var(--border);background:var(--input)}
+.menu-btn{position:fixed;top:18px;left:18px;width:44px;height:44px;border:none;border-radius:8px;background:var(--card);color:var(--text);box-shadow:0 2px 8px #0002;cursor:pointer;z-index:1100;font-size:22px}
+.main{margin-left:250px;padding:30px;transition:.3s}.main.expanded{margin-left:0}.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;padding-left:50px}.header h1{font-size:28px}.header p{color:var(--muted);margin-top:5px}.header-buttons{display:flex;gap:10px;align-items:center}.add-btn{background:var(--primary);color:#fff;border:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:bold}.notification-btn{background:var(--card);color:var(--text);border:1px solid var(--border);padding:11px 15px;border-radius:8px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:25px}.stat{background:var(--card);padding:20px;border-radius:10px;border:1px solid var(--border)}.stat-title{color:var(--muted);font-size:13px}.stat-number{font-size:28px;font-weight:bold;margin-top:8px}
+.category-tabs{display:flex;gap:10px;margin-bottom:20px}.category-tab{padding:10px 18px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;cursor:pointer;font-weight:600}.category-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.section-title{font-size:21px;font-weight:bold}.section-title span{font-size:13px;color:var(--muted);font-weight:normal;margin-left:5px}
+.filters{background:var(--card);padding:15px;border-radius:10px;margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap}.filters input,.filters select{padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--input);color:var(--text)}.search{flex:1;min-width:200px}
+.table-container{background:var(--card);border-radius:10px;overflow-x:auto;border:1px solid var(--border);margin-bottom:30px}table{width:100%;border-collapse:collapse;min-width:900px}th{text-align:left;background:var(--hover);color:var(--muted);padding:14px;font-size:12px;white-space:nowrap}td{padding:14px;border-top:1px solid var(--border);font-size:14px}tbody tr:hover{background:var(--hover)}.task-title{font-weight:bold}.task-description{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.badge{padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;display:inline-block}.low{background:#dff5e5;color:#228b45}.medium{background:#fff0bd;color:#8a6500}.high{background:#ffdede;color:#c62828}.critical{background:#7b1010;color:#fff}.not-started{background:#eee;color:#555}.ongoing{background:#dcecff;color:#1464b4}.completed{background:#dff5e5;color:#228b45}
+.stage-on-time{color:#228b45;font-weight:bold}.stage-at-risk{color:#e67e00;font-weight:bold}.stage-breached{color:#d62828;font-weight:bold}
+.timeline{font-weight:bold;font-size:13px;white-space:nowrap}.timeline-normal{color:#228b45}.timeline-risk{color:#e67e00}.timeline-today,.timeline-breached{color:#d62828}.timeline-completed{color:#228b45}.action-btn{border:none;background:none;cursor:pointer;font-size:16px;margin-right:7px}
+.modal{display:none;position:fixed;inset:0;background:#0009;justify-content:center;align-items:center;padding:20px;z-index:2000}.modal-box{background:var(--card);width:100%;max-width:600px;padding:25px;border-radius:12px;max-height:90vh;overflow-y:auto}.modal-header{display:flex;justify-content:space-between;margin-bottom:20px}.close{border:none;background:none;color:var(--text);font-size:25px;cursor:pointer}.form-group{margin-bottom:15px}.form-group label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--input);color:var(--text)}.form-group textarea{height:80px;resize:vertical}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:15px}.modal-buttons{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.cancel,.save{padding:10px 18px;border:none;border-radius:6px;cursor:pointer}.cancel{background:var(--hover);color:var(--text)}.save{background:var(--primary);color:#fff}
+.kanban{display:none;grid-template-columns:repeat(3,1fr);gap:15px}.kanban-column{background:var(--hover);border-radius:10px;padding:15px;min-height:500px}.kanban-header{display:flex;justify-content:space-between;margin-bottom:15px}.kanban-card{background:var(--card);padding:15px;border-radius:8px;margin-bottom:10px;border:1px solid var(--border)}.kanban-card h3{font-size:15px;margin:10px 0}.kanban-card p{font-size:12px;color:var(--muted);margin-bottom:12px}.card-footer{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.calendar{display:none}.calendar-header{display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:15px 20px;border:1px solid var(--border);border-radius:10px 10px 0 0}.calendar-nav{display:flex;gap:8px}.calendar-nav button{border:1px solid var(--border);background:var(--input);color:var(--text);padding:8px 13px;border-radius:6px;cursor:pointer}.calendar-weekdays{display:grid;grid-template-columns:repeat(7,1fr);background:var(--hover)}.calendar-weekdays div{padding:10px;text-align:center;font-size:12px;font-weight:bold;color:var(--muted)}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr)}.calendar-day{min-height:120px;padding:8px;background:var(--card);border:1px solid var(--border)}.calendar-day.other-month{background:var(--hover);color:var(--muted)}.day-number{font-size:13px;font-weight:bold;margin-bottom:7px}.calendar-day.today .day-number{background:var(--primary);color:#fff;width:27px;height:27px;display:flex;align-items:center;justify-content:center;border-radius:50%}.calendar-task{display:block;padding:5px 6px;border-radius:5px;margin-bottom:4px;font-size:11px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.calendar-task.low{background:#dff5e5;color:#176b34}.calendar-task.medium{background:#fff0bd;color:#765600}.calendar-task.high{background:#ffdede;color:#a71919}.calendar-task.critical{background:#7b1010;color:#fff}.empty{text-align:center;padding:40px;color:var(--muted)}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.kanban{grid-template-columns:1fr}}@media(max-width:700px){.main{margin-left:0;padding:20px 15px}.stats{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.calendar-day{min-height:90px}.header{flex-direction:column;align-items:flex-start;gap:15px}.header-buttons{width:100%;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<button class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+<div class="sidebar" id="sidebar">
+  <div class="logo">✓ TaskFlow</div>
+  <button class="nav-btn active" onclick="showTasks()">📋 My Tasks</button>
+  <button class="nav-btn" onclick="showKanban()">📊 Kanban Board</button>
+  <button class="nav-btn" onclick="showCalendar()">📅 Calendar</button>
+  <button class="theme-btn" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+</div>
+
+<div class="main" id="main">
+  <div class="header">
+    <div>
+      <h1 id="pageTitle">My Tasks</h1>
+      <p>Organize your academics and personal work</p>
+    </div>
+    <div class="header-buttons">
+      <button class="notification-btn" onclick="enablePush()">🔔 Enable Notifications</button><button class="notification-btn" onclick="sendTestNotification()">🧪 Test Push</button><button class="notification-btn" onclick="sendTestEmail()">📧 Test Email</button>
+      <button class="add-btn" onclick="openModal()">+ Add Task</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-title">Total Tasks</div><div class="stat-number" id="total">0</div></div>
+    <div class="stat"><div class="stat-title">Ongoing</div><div class="stat-number" id="ongoing">0</div></div>
+    <div class="stat"><div class="stat-title">Completed</div><div class="stat-number" id="completed">0</div></div>
+    <div class="stat"><div class="stat-title">Breached</div><div class="stat-number" id="breached">0</div></div>
+  </div>
+
+  <div id="taskView">
+    <div class="category-tabs">
+      <button class="category-tab active" onclick="showCategory('all')" id="allTab">📋 All Tasks</button>
+      <button class="category-tab" onclick="showCategory('Academics')" id="academicTab">🎓 Academics</button>
+      <button class="category-tab" onclick="showCategory('Non-Academics')" id="nonAcademicTab">🌱 Non-Academics</button>
+    </div>
+
+    <div class="filters">
+      <input class="search" id="search" placeholder="🔍 Search tasks..." oninput="renderTasks()">
+      <select id="priorityFilter" onchange="renderTasks()"><option value="">All Priorities</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select>
+      <select id="progressFilter" onchange="renderTasks()"><option value="">All Progress</option><option>Not Started</option><option>Ongoing</option><option>Completed</option></select>
+      <select id="stageFilter" onchange="renderTasks()"><option value="">All Stages</option><option>On Time</option><option>At Risk</option><option>Breached</option></select>
+    </div>
+
+    <div id="academicsSection" style="display:none">
+      <div class="section-header"><div class="section-title">🎓 Academics <span id="academicCount">0 tasks</span></div></div>
+      <div class="table-container"><table><thead><tr><th>Task</th><th>Assignee</th><th>Priority</th><th>Deadline</th><th>Timeline</th><th>Progress</th><th>Stage</th><th>Actions</th></tr></thead><tbody id="academicTable"></tbody></table></div>
+    </div>
+
+    <div id="nonAcademicsSection" style="display:none">
+      <div class="section-header"><div class="section-title">🌱 Non-Academics <span id="nonAcademicCount">0 tasks</span></div></div>
+      <div class="table-container"><table><thead><tr><th>Task</th><th>Assignee</th><th>Priority</th><th>Deadline</th><th>Timeline</th><th>Progress</th><th>Stage</th><th>Actions</th></tr></thead><tbody id="nonAcademicTable"></tbody></table></div>
+    </div>
+
+    <div id="allTasksSection">
+      <div class="section-header"><div class="section-title">📋 All Tasks <span id="allCount">0 tasks</span></div></div>
+      <div class="table-container"><table><thead><tr><th>Task</th><th>Category</th><th>Assignee</th><th>Priority</th><th>Deadline</th><th>Timeline</th><th>Progress</th><th>Stage</th><th>Actions</th></tr></thead><tbody id="allTable"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="kanban" id="kanbanView">
+    <div class="kanban-column"><div class="kanban-header"><strong>Not Started</strong><span id="notStartedCount">0</span></div><div id="notStartedTasks"></div></div>
+    <div class="kanban-column"><div class="kanban-header"><strong>Ongoing</strong><span id="ongoingCount">0</span></div><div id="ongoingTasksBoard"></div></div>
+    <div class="kanban-column"><div class="kanban-header"><strong>Completed</strong><span id="completedCount">0</span></div><div id="completedTasksBoard"></div></div>
+  </div>
+
+  <div class="calendar" id="calendarView">
+    <div class="calendar-header"><h2 id="calendarMonth"></h2><div class="calendar-nav"><button onclick="previousMonth()">←</button><button onclick="goToToday()">Today</button><button onclick="nextMonth()">→</button></div></div>
+    <div class="calendar-weekdays"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-header"><h2 id="modalTitle">Add New Task</h2><button class="close" onclick="closeModal()">×</button></div>
+    <form id="taskForm">
+      <div class="form-group"><label>Task Category</label><select id="category" required><option value="">Select Category</option><option value="Academics">🎓 Academics</option><option value="Non-Academics">🌱 Non-Academics</option></select></div>
+      <div class="form-group"><label>Task Name</label><input id="taskName" required placeholder="Enter task name"></div>
+      <div class="form-group"><label>Description</label><textarea id="description" placeholder="Describe your task"></textarea></div>
+      <div class="form-group"><label>Assignee</label><input id="assignee" placeholder="e.g. Shreya" required></div>
+      <div class="form-row">
+        <div class="form-group"><label>Priority</label><select id="priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></div>
+        <div class="form-group"><label>Deadline</label><input type="date" id="deadline" required></div>
+      </div>
+      <div class="form-group"><label>Progress</label><select id="progress"><option>Not Started</option><option>Ongoing</option><option>Completed</option></select></div>
+      <div class="modal-buttons"><button type="button" class="cancel" onclick="closeModal()">Cancel</button><button type="submit" class="save">Save Task</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+let tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+let editingId=null,currentCategory="all",calendarDate=new Date();
+
+function saveTasks(){
+  localStorage.setItem("tasks",JSON.stringify(tasks));
+  syncTasksToServer();
+}
+async function syncTasksToServer(){
+  try{await fetch("/api/tasks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tasks})});}catch(e){}
+}
+async function loadTasksFromServer(){
+  try{
+    const r=await fetch("/api/tasks");
+    if(!r.ok)return;
+    const data=await r.json();
+    if(Array.isArray(data.tasks)){
+      tasks=data.tasks;
+      localStorage.setItem("tasks",JSON.stringify(tasks));
+      renderTasks();
+    }
+  }catch(e){}
+}
+async function sendTestNotification(){
+  try{
+    const r=await fetch("/api/test-notification",{method:"POST"});
+    const data=await r.json();
+    if(data.ok) alert("Test push sent. Check your notifications.");
+    else alert("Test push failed: "+(data.error||"Unknown error"));
+  }catch(e){alert("Test push failed. Make sure notifications are enabled.");}
+}
+
+async function enablePush(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){alert("Push notifications are not supported by this browser.");return}
+  if(!window.isSecureContext){alert("Notifications require HTTPS. localhost is also allowed for development.");return}
+  try{
+    const permission=await Notification.requestPermission();
+    if(permission!=="granted"){alert("Please allow notifications in your browser.");return}
+    const registration=await navigator.serviceWorker.ready;
+    const key=await fetch("/api/vapid-public-key").then(r=>r.text());
+    const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(key)});
+    await fetch("/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(subscription)});
+    alert("🔔 Notifications enabled. You can now close the website; push alerts can still arrive.");
+  }catch(e){console.error(e);alert("Could not enable notifications. Check the browser console.");}
+}
+function urlBase64ToUint8Array(base64String){
+  const padding="=".repeat((4-base64String.length%4)%4);
+  const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+  const rawData=atob(base64);return Uint8Array.from([...rawData].map(c=>c.charCodeAt(0)));
+}
+
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("closed");document.getElementById("main").classList.toggle("expanded")}
+function toggleDarkMode(){document.body.classList.toggle("dark");localStorage.setItem("darkMode",document.body.classList.contains("dark"))}
+if(localStorage.getItem("darkMode")==="true")document.body.classList.add("dark");
+
+function openModal(task=null){
+  document.getElementById("modal").style.display="flex";
+  if(task){
+    editingId=task.id;document.getElementById("modalTitle").innerText="Edit Task";
+    category.value=task.category;taskName.value=task.name;description.value=task.description;
+    assignee.value=task.assignee;priority.value=task.priority;deadline.value=task.deadline;progress.value=task.progress;
+  }else{editingId=null;document.getElementById("modalTitle").innerText="Add New Task";document.getElementById("taskForm").reset()}
+}
+function closeModal(){document.getElementById("modal").style.display="none";editingId=null}
+
+document.getElementById("taskForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const task={category:category.value,name:taskName.value,description:description.value,assignee:assignee.value,priority:priority.value,deadline:deadline.value,progress:progress.value};
+  if(editingId){const i=tasks.findIndex(t=>t.id===editingId);tasks[i]={...tasks[i],...task}}
+  else tasks.push({id:Date.now(),...task});
+  saveTasks();closeModal();renderTasks();
+});
+function deleteTask(id){if(!confirm("Are you sure you want to delete this task?"))return;tasks=tasks.filter(t=>t.id!==id);saveTasks();renderTasks()}
+function editTask(id){const t=tasks.find(t=>t.id===id);if(t)openModal(t)}
+
+function dateOnly(s){const d=new Date(s+"T00:00:00");d.setHours(0,0,0,0);return d}
+function getDaysLeft(deadline){const today=new Date();today.setHours(0,0,0,0);return Math.round((dateOnly(deadline)-today)/86400000)}
+function getStage(t){
+  if(t.progress==="Completed")return "On Time";
+  const d=getDaysLeft(t.deadline);
+  if(d<0)return "Breached";
+  if(d<=2)return "At Risk";
+  return "On Time";
+}
+function getTimeline(deadline,progress){
+  if(progress==="Completed")return{text:"Completed",className:"timeline-completed"};
+  const d=getDaysLeft(deadline);
+  if(d<0){const n=Math.abs(d);return{text:`${n} ${n===1?"day":"days"} ago`,className:"timeline-breached"}}
+  if(d===0)return{text:"0 days left",className:"timeline-today"};
+  return{text:`${d} ${d===1?"day":"days"} left`,className:d<=2?"timeline-risk":"timeline-normal"};
+}
+function formatDate(s){return new Date(s+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
+function escapeHTML(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;")}
+
+function createTaskRow(t,includeCategory=false){
+  const stage=getStage(t),tl=getTimeline(t.deadline,t.progress);
+  return `<tr>
+  <td><div class="task-title">${escapeHTML(t.name)}</div><span class="task-description">${escapeHTML(t.description)}</span></td>
+  ${includeCategory?`<td>${t.category==="Academics"?"🎓 Academics":"🌱 Non-Academics"}</td>`:""}
+  <td>👤 ${escapeHTML(t.assignee)}</td>
+  <td><span class="badge ${t.priority.toLowerCase()}">${t.priority}</span></td>
+  <td>${formatDate(t.deadline)}</td>
+  <td><span class="timeline ${tl.className}">${tl.text}</span></td>
+  <td><span class="badge ${t.progress.toLowerCase().replace(" ","-")}">${t.progress}</span></td>
+  <td><span class="stage-${stage.toLowerCase().replace(" ","-")}">${stage}</span></td>
+  <td><button class="action-btn" onclick="editTask(${t.id})">✏️</button><button class="action-btn" onclick="deleteTask(${t.id})">🗑️</button></td>
+  </tr>`;
+}
+function emptyRow(n){return `<tr><td colspan="${n}" class="empty">No tasks found.</td></tr>`}
+
+function renderTasks(){
+  const q=document.getElementById("search").value.toLowerCase(),p=document.getElementById("priorityFilter").value,pr=document.getElementById("progressFilter").value,s=document.getElementById("stageFilter").value;
+  const filtered=tasks.filter(t=>t.name.toLowerCase().includes(q)&&(!p||t.priority===p)&&(!pr||t.progress===pr)&&(!s||getStage(t)===s));
+  const ac=filtered.filter(t=>t.category==="Academics"),na=filtered.filter(t=>t.category==="Non-Academics");
+  allTable.innerHTML=filtered.length?filtered.map(t=>createTaskRow(t,true)).join(""):emptyRow(9);
+  academicTable.innerHTML=ac.length?ac.map(t=>createTaskRow(t)).join(""):emptyRow(8);
+  nonAcademicTable.innerHTML=na.length?na.map(t=>createTaskRow(t)).join(""):emptyRow(8);
+  allCount.innerText=`${filtered.length} tasks`;academicCount.innerText=`${ac.length} tasks`;nonAcademicCount.innerText=`${na.length} tasks`;
+  allTasksSection.style.display=currentCategory==="all"?"block":"none";
+  academicsSection.style.display=currentCategory==="Academics"?"block":"none";
+  nonAcademicsSection.style.display=currentCategory==="Non-Academics"?"block":"none";
+  updateStats();renderKanban();renderCalendar();
+}
+function updateStats(){
+  total.innerText=tasks.length;ongoing.innerText=tasks.filter(t=>t.progress==="Ongoing").length;
+  completed.innerText=tasks.filter(t=>t.progress==="Completed").length;breached.innerText=tasks.filter(t=>getStage(t)==="Breached").length;
+}
+function showCategory(c){
+  currentCategory=c;document.querySelectorAll(".category-tab").forEach(x=>x.classList.remove("active"));
+  document.getElementById(c==="all"?"allTab":c==="Academics"?"academicTab":"nonAcademicTab").classList.add("active");renderTasks();
+}
+function setActiveNav(i){document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".nav-btn")[i].classList.add("active")}
+function showTasks(){taskView.style.display="block";kanbanView.style.display="none";calendarView.style.display="none";pageTitle.innerText="My Tasks";setActiveNav(0)}
+function showKanban(){taskView.style.display="none";kanbanView.style.display="grid";calendarView.style.display="none";pageTitle.innerText="Kanban Board";setActiveNav(1);renderKanban()}
+function showCalendar(){taskView.style.display="none";kanbanView.style.display="none";calendarView.style.display="block";pageTitle.innerText="Calendar";setActiveNav(2);renderCalendar()}
+
+function renderKanban(){
+  notStartedTasks.innerHTML="";ongoingTasksBoard.innerHTML="";completedTasksBoard.innerHTML="";
+  tasks.forEach(t=>{
+    const tl=getTimeline(t.deadline,t.progress);
+    const card=`<div class="kanban-card"><span class="badge ${t.priority.toLowerCase()}">${t.priority}</span><h3>${escapeHTML(t.name)}</h3><p>${t.category==="Academics"?"🎓 Academics":"🌱 Non-Academics"}</p><p>${escapeHTML(t.description)}</p><div class="card-footer"><span>📅 ${formatDate(t.deadline)}</span><span>${tl.text}</span></div><br><button onclick="editTask(${t.id})" style="border:none;background:none;color:var(--primary);cursor:pointer">✏️ Edit</button></div>`;
+    if(t.progress==="Not Started")notStartedTasks.innerHTML+=card;else if(t.progress==="Ongoing")ongoingTasksBoard.innerHTML+=card;else completedTasksBoard.innerHTML+=card;
+  });
+  notStartedCount.innerText=tasks.filter(t=>t.progress==="Not Started").length;ongoingCount.innerText=tasks.filter(t=>t.progress==="Ongoing").length;completedCount.innerText=tasks.filter(t=>t.progress==="Completed").length;
+}
+
+function renderCalendar(){
+  const y=calendarDate.getFullYear(),m=calendarDate.getMonth(),names=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  calendarMonth.innerText=`${names[m]} ${y}`;calendarGrid.innerHTML="";
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+  for(let i=0;i<42;i++){
+    let day,cm=m,cy=y,other=false;
+    if(i<first){day=prev-first+i+1;cm=m-1;other=true;if(cm<0){cm=11;cy--}}
+    else if(i<first+days)day=i-first+1;
+    else{day=i-first-days+1;cm=m+1;other=true;if(cm>11){cm=0;cy++}}
+    const cell=document.createElement("div");cell.className="calendar-day"+(other?" other-month":"");
+    const now=new Date();if(day===now.getDate()&&cm===now.getMonth()&&cy===now.getFullYear())cell.classList.add("today");
+    const n=document.createElement("div");n.className="day-number";n.innerText=day;cell.appendChild(n);
+    const ds=`${cy}-${String(cm+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    tasks.filter(t=>t.deadline===ds).forEach(t=>{const el=document.createElement("div");el.className=`calendar-task ${t.priority.toLowerCase()}`;el.innerText=`${t.category==="Academics"?"🎓":"🌱"} ${t.name}`;el.title=`${t.name}\n${getTimeline(t.deadline,t.progress).text}\nStage: ${getStage(t)}`;el.onclick=()=>openModal(t);cell.appendChild(el)});
+    calendarGrid.appendChild(cell);
+  }
+}
+function previousMonth(){calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar()}
+function nextMonth(){calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar()}
+function goToToday(){calendarDate=new Date();renderCalendar()}
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("/service-worker.js").catch(console.error));
+}
+renderTasks();renderCalendar();loadTasksFromServer();
+setInterval(()=>{renderTasks();renderCalendar()},60000);
+</script>
+<script>async function sendTestEmail(){try{const r=await fetch("/api/test-email",{method:"POST"});const d=await r.json();alert(d.ok?"Test email sent. Check your inbox.":"Email test failed: "+(d.error||"Unknown error"));}catch(e){alert("Email test failed: "+e.message);}}</script></body>
+</html>
